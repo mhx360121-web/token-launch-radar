@@ -165,6 +165,7 @@ export interface RadarRow {
   chain_multiplier: number;
   on_watchlist: boolean;
   prob: ProbParts;
+  why: string;
 }
 
 /** A live-token protocol: it already trades, so the board shows the market's own value, not a model's. */
@@ -596,6 +597,28 @@ export function liveRows(snapshot: Snapshot): LiveRow[] {
     }));
 }
 
+/**
+ * Why a row sits where it sits, in one sentence a farmer can act on: the strongest single thing pushing
+ * its launch odds up (or holding them down), and the basis its implied value stands on. The dashboard's
+ * detail view leads with this, so a reader never has to reverse-engineer the rank from the raw parts.
+ */
+export function whyRanked(row: BoardRow, parts: ProbParts): string {
+  const drivers: [string, number][] = [
+    ['its category tokenises often', parts.category],
+    ['its TVL scale', parts.scale],
+    ['its age band', parts.age],
+    ['its seven-day momentum', parts.growth],
+    ['its chain footprint', parts.chains],
+  ];
+  drivers.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const [label, weight] = drivers[0]!;
+  const push = weight >= 0 ? `lifted most by ${label}` : `held back most by ${label}`;
+  const basis = row.model.category_comps > 0
+    ? `valued at ${row.model.category_multiple.toFixed(2)}x TVL, the median of ${row.model.category_comps} priced peers in its category`
+    : 'valued at the market-wide median multiple, its category has no priced peers';
+  return `${row.name} is ${push}; ${basis}.`;
+}
+
 /** A board row's compact form for data.js, with the farm plan generated in the page. */
 export function radarRow(row: BoardRow, watchlist: Set<string>, parts: ProbParts): RadarRow {
   return {
@@ -619,6 +642,7 @@ export function radarRow(row: BoardRow, watchlist: Set<string>, parts: ProbParts
     chain_multiplier: row.model.chain_multiplier,
     on_watchlist: watchlist.has(row.slug),
     prob: parts,
+    why: whyRanked(row, parts),
   };
 }
 

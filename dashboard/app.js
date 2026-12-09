@@ -376,6 +376,11 @@
       el('button', { class: 'close', type: 'button', 'aria-label': 'Close details', text: 'Close', onclick: function () { dialog.close(); } })
     ));
     dialog.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'Why this rank' }),
+      el('p', { text: row.why }),
+      el('p', { class: 'sub', text: row.on_watchlist ? 'On the house watchlist: at least $' + Math.round(DATA.floor_usd / 1e6) + 'M of TVL and no token on record.' : 'An early-radar row: below the watchlist floor, ranked on the same model.' })
+    ));
+    dialog.appendChild(el('section', { class: 'detail-section' },
       el('h3', { text: 'Implied value' }),
       el('div', { class: 'equation' },
         el('div', null, el('span', { text: 'TVL' }), el('b', { class: 'num', text: fmtUsd(row.tvl_usd) })),
